@@ -7,7 +7,6 @@ import {
 export function validateTaskContent(content: string): string {
   return validateAndSanitizeContent(content, "content", {
     maxLength: VALIDATION_LIMITS.TASK_CONTENT_MAX,
-    allowHtml: false,
     required: true,
   });
 }
@@ -139,7 +138,6 @@ export function validatePriority(priority?: number): void {
 export function validateTaskName(taskName: string): string {
   return validateAndSanitizeContent(taskName, "task_name", {
     maxLength: VALIDATION_LIMITS.TASK_NAME_MAX,
-    allowHtml: false,
     required: true,
   });
 }
@@ -147,7 +145,6 @@ export function validateTaskName(taskName: string): string {
 export function validateProjectName(name: string): string {
   return validateAndSanitizeContent(name, "name", {
     maxLength: VALIDATION_LIMITS.PROJECT_NAME_MAX,
-    allowHtml: false,
     required: true,
   });
 }
@@ -155,7 +152,6 @@ export function validateProjectName(name: string): string {
 export function validateSectionName(name: string): string {
   return validateAndSanitizeContent(name, "name", {
     maxLength: VALIDATION_LIMITS.SECTION_NAME_MAX,
-    allowHtml: false,
     required: true,
   });
 }

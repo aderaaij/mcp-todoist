@@ -3,10 +3,8 @@
 // Sanitization and security patterns
 export {
   VALIDATION_LIMITS,
-  MALICIOUS_PATTERNS,
   sanitizeInput,
   validateAndSanitizeURL,
-  detectSuspiciousPatterns,
   validateAndSanitizeContent,
 } from "./sanitization.js";
 

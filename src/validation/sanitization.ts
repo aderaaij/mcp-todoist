@@ -20,32 +20,10 @@ export const VALIDATION_LIMITS = {
 } as const;
 
 /**
- * Patterns for detecting potentially malicious content
- */
-export const MALICIOUS_PATTERNS = [
-  // Script tags and javascript
-  /<script[^>]*>.*?<\/script>/gi,
-  /javascript:/gi,
-  /on\w+\s*=/gi, // Event handlers like onclick, onload
-  // HTML injection
-  /<iframe[^>]*>/gi,
-  /<object[^>]*>/gi,
-  /<embed[^>]*>/gi,
-  /<form[^>]*>/gi,
-  // Data URLs with potential scripts
-  /data:text\/html/gi,
-  /data:application\/javascript/gi,
-  // Suspicious protocols
-  /vbscript:/gi,
-  /file:/gi,
-  // SQL injection patterns
-  /union\s+select/gi,
-  /'\s*(or|and)\s*'/gi,
-  /;\s*(drop|delete|insert|update)\s/gi,
-];
-
-/**
- * Sanitizes user input by removing potentially dangerous content
+ * Trims text and removes control characters. Everything else stays as written:
+ * Todoist stores what it is sent, so escaping "/" would save "&#x2F;" and break
+ * links, and refusing text that looks like code also refuses "profile: new photo".
+ * Making text safe to display belongs to whatever renders it.
  *
  * @param input - The string to sanitize
  * @param options - Sanitization options
@@ -54,7 +32,6 @@ export const MALICIOUS_PATTERNS = [
 export function sanitizeInput(
   input: string,
   options: {
-    allowHtml?: boolean;
     maxLength?: number;
     trimWhitespace?: boolean;
   } = {}
@@ -73,22 +50,6 @@ export function sanitizeInput(
   // Remove null bytes and control characters
   // eslint-disable-next-line no-control-regex
   sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
-
-  // If HTML is not allowed, escape it
-  if (!options.allowHtml) {
-    sanitized = sanitized
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#x27;")
-      .replace(/\//g, "&#x2F;");
-  } else {
-    // Even if HTML is allowed, remove dangerous patterns
-    for (const pattern of MALICIOUS_PATTERNS) {
-      sanitized = sanitized.replace(pattern, "");
-    }
-  }
 
   // Apply length limit if specified
   if (options.maxLength && sanitized.length > options.maxLength) {
@@ -111,7 +72,6 @@ export function validateAndSanitizeURL(url: string, fieldName = "url"): string {
   }
 
   const sanitized = sanitizeInput(url, {
-    allowHtml: false,
     maxLength: VALIDATION_LIMITS.URL_MAX,
   });
 
@@ -135,24 +95,6 @@ export function validateAndSanitizeURL(url: string, fieldName = "url"): string {
 }
 
 /**
- * Detects suspicious patterns that might indicate malicious intent
- *
- * @param input - Input to check
- * @returns Array of detected suspicious patterns
- */
-export function detectSuspiciousPatterns(input: string): string[] {
-  const detected: string[] = [];
-
-  for (const pattern of MALICIOUS_PATTERNS) {
-    if (pattern.test(input)) {
-      detected.push(pattern.toString());
-    }
-  }
-
-  return detected;
-}
-
-/**
  * Enhanced content validation with sanitization
  *
  * @param content - Content to validate
@@ -165,15 +107,11 @@ export function validateAndSanitizeContent(
   fieldName = "content",
   options: {
     maxLength?: number;
-    allowHtml?: boolean;
     required?: boolean;
   } = {}
 ): string {
-  const {
-    maxLength = VALIDATION_LIMITS.TASK_CONTENT_MAX,
-    allowHtml = false,
-    required = true,
-  } = options;
+  const { maxLength = VALIDATION_LIMITS.TASK_CONTENT_MAX, required = true } =
+    options;
 
   if (!content || typeof content !== "string") {
     if (required) {
@@ -187,7 +125,6 @@ export function validateAndSanitizeContent(
 
   // Sanitize the input
   const sanitized = sanitizeInput(content, {
-    allowHtml,
     maxLength,
     trimWhitespace: true,
   });
@@ -199,15 +136,6 @@ export function validateAndSanitizeContent(
   if (sanitized.length > maxLength) {
     throw new ValidationError(
       `${fieldName} must be ${maxLength} characters or less`,
-      fieldName
-    );
-  }
-
-  // Check for suspicious patterns
-  const suspiciousPatterns = detectSuspiciousPatterns(sanitized);
-  if (suspiciousPatterns.length > 0) {
-    throw new ValidationError(
-      `${fieldName} contains potentially malicious content`,
       fieldName
     );
   }

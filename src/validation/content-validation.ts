@@ -8,7 +8,6 @@ import {
 export function validateLabelName(name: string): string {
   return validateAndSanitizeContent(name, "name", {
     maxLength: VALIDATION_LIMITS.LABEL_NAME_MAX,
-    allowHtml: false,
     required: true,
   });
 }
@@ -73,7 +72,6 @@ export function validateDescription(description?: string): string | undefined {
 
   return validateAndSanitizeContent(description, "description", {
     maxLength: VALIDATION_LIMITS.DESCRIPTION_MAX,
-    allowHtml: false,
     required: false,
   });
 }
@@ -84,7 +82,6 @@ export function validateDescription(description?: string): string | undefined {
 export function validateCommentContent(content: string): string {
   return validateAndSanitizeContent(content, "comment_content", {
     maxLength: VALIDATION_LIMITS.COMMENT_MAX,
-    allowHtml: false,
     required: true,
   });
 }
@@ -107,7 +104,6 @@ export function validateFileAttachment(attachment: {
     "file_name",
     {
       maxLength: 255,
-      allowHtml: false,
       required: true,
     }
   );
@@ -121,7 +117,6 @@ export function validateFileAttachment(attachment: {
     "file_type",
     {
       maxLength: 100,
-      allowHtml: false,
       required: true,
     }
   );

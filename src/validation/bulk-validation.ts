@@ -8,10 +8,7 @@ import type {
 import { validateProjectId } from "./id-validation.js";
 import { validatePriority } from "./task-validation.js";
 import { validateDateString } from "./date-validation.js";
-import {
-  validateAndSanitizeContent,
-  detectSuspiciousPatterns,
-} from "./sanitization.js";
+import { validateAndSanitizeContent } from "./sanitization.js";
 import {
   validateLabelName,
   validateLabelColor,
@@ -55,7 +52,6 @@ export function validateBulkSearchCriteria(criteria: {
     }
     validateAndSanitizeContent(criteria.content_contains, "content_contains", {
       maxLength: 200,
-      allowHtml: false,
       required: false,
     });
   }
@@ -126,7 +122,6 @@ export const FILTER_VALIDATION_LIMITS = {
 export function validateFilterName(name: string): string {
   return validateAndSanitizeContent(name, "name", {
     maxLength: FILTER_VALIDATION_LIMITS.FILTER_NAME_MAX,
-    allowHtml: false,
     required: true,
   });
 }
@@ -150,15 +145,6 @@ export function validateFilterQuery(query: string): string {
   if (trimmed.length > FILTER_VALIDATION_LIMITS.FILTER_QUERY_MAX) {
     throw new ValidationError(
       `Filter query must be ${FILTER_VALIDATION_LIMITS.FILTER_QUERY_MAX} characters or less`,
-      "query"
-    );
-  }
-
-  // Check for suspicious patterns in query (XSS prevention)
-  const suspiciousPatterns = detectSuspiciousPatterns(trimmed);
-  if (suspiciousPatterns.length > 0) {
-    throw new ValidationError(
-      "Filter query contains potentially malicious content",
       "query"
     );
   }

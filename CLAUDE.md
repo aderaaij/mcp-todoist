@@ -46,7 +46,7 @@ The codebase follows a clean, domain-driven architecture with focused modules fo
   - `subtask-guards.ts`, `reminder-guards.ts`, `filter-guards.ts`, `advanced-guards.ts`
   - `index.ts` - Re-exports all guards
 - **`src/validation/`**: Modularized input validation (extracted from validation.ts):
-  - `sanitization.ts` - XSS prevention and security patterns
+  - `sanitization.ts` - Length limits, trimming and control characters; text is otherwise kept as written
   - `task-validation.ts`, `date-validation.ts`, `id-validation.ts`
   - `content-validation.ts`, `bulk-validation.ts`
   - `index.ts` - Re-exports all validators
