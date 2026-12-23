@@ -40,7 +40,6 @@ export const MALICIOUS_PATTERNS = [
   /file:/gi,
   // SQL injection patterns
   /union\s+select/gi,
-  /'\s*(or|and)\s*'/gi,
   /;\s*(drop|delete|insert|update)\s/gi,
 ];
 
@@ -74,17 +73,11 @@ export function sanitizeInput(
   // eslint-disable-next-line no-control-regex
   sanitized = sanitized.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "");
 
-  // If HTML is not allowed, escape it
-  if (!options.allowHtml) {
-    sanitized = sanitized
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#x27;")
-      .replace(/\//g, "&#x2F;");
-  } else {
-    // Even if HTML is allowed, remove dangerous patterns
+  // Text is not HTML-escaped: Todoist stores what it is sent, so escaping here
+  // would save "&#x2F;" for "/" and break links. Escaping belongs to whatever
+  // renders the text. When HTML is not allowed, validateAndSanitizeContent
+  // rejects text that matches MALICIOUS_PATTERNS.
+  if (options.allowHtml) {
     for (const pattern of MALICIOUS_PATTERNS) {
       sanitized = sanitized.replace(pattern, "");
     }
